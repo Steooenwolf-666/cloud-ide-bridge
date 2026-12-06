@@ -30,7 +30,7 @@ cide setup \
 cide login
 ```
 
-如果 `cide login` 返回 `login_required`，在 CIDE 打开的 Chrome 窗口中登录。如果 VS Code 提示信任工作区，只在你信任其内容时确认。在状态栏看到 **CIDE Bridge** 后，再运行一次 `cide login`，确认 `data.status` 为 `ready`。
+如果 `cide login` 返回 `login_required`，在 CIDE 打开的 Chrome 窗口中登录。如果 VS Code 提示信任工作区，只在你信任其内容时确认。再运行一次 `cide login`，确认 `data.status` 为 `ready`。
 
 ```bash
 printf '%s\n' "printf '%s\\n' 'cide-onboarding-ok'" 'mkdir -p incoming' > cide-command.sh

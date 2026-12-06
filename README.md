@@ -30,7 +30,7 @@ cide setup \
 cide login
 ```
 
-If `cide login` reports `login_required`, sign in in the CIDE Chrome window. If VS Code asks you to trust the workspace, confirm only if you trust its contents. Wait for **CIDE Bridge** to appear in the status bar. Run `cide login` again and check that `data.status` is `ready`.
+If `cide login` reports `login_required`, sign in in the CIDE Chrome window. If VS Code asks you to trust the workspace, confirm only if you trust its contents. Run `cide login` again and check that `data.status` is `ready`.
 
 ```bash
 printf '%s\n' "printf '%s\\n' 'cide-onboarding-ok'" 'mkdir -p incoming' > cide-command.sh
