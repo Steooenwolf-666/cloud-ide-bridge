@@ -12,20 +12,39 @@ Browser-bridged CLI and VS Code Transfer Bridge for automating remote `code-serv
 
 ## Quick Start
 
-```bash
-# 1. Install dependencies (Node >= 22.12)
-npm install
+Install the CLI with Node.js 22.12 or newer and Google Chrome on your local machine. Use the npm tarball. To build the tarball from a source checkout, run `npm pack` there with `zip` installed.
 
-# 2. Configure an entry URL and dedicated Chrome profile directory
-node bin/cide.mjs setup \
+```bash
+export CIDE_INSTALL="$HOME/.local/share/cide-quickstart"
+npm install --prefix "$CIDE_INSTALL" /path/to/cloud-ide-bridge-0.1.0.tgz
+export PATH="$CIDE_INSTALL/node_modules/.bin:$PATH"
+```
+
+Install the bundled [Transfer Bridge VSIX](#transfer-bridge-vsix-installation) on the `code-server` host. Then replace the example URL and `/workspace` with your IDE URL and the absolute path of an existing workspace on the server.
+
+```bash
+CIDE_ROOT=/workspace
+cide setup \
   --entry-url "https://ide.example.com/?folder=%2Fworkspace" \
   --profile "$HOME/.config/cide/profiles/cloud-ide-bridge-default"
+cide login
+```
 
-# 3. Check browser / login status (captures login screenshot if authentication is needed)
-node bin/cide.mjs login
+If `cide login` reports `login_required`, sign in in the CIDE Chrome window. If VS Code asks you to trust the workspace, confirm only if you trust its contents. Wait for **CIDE Bridge** to appear in the status bar. Run `cide login` again and check that `data.status` is `ready`.
 
-# 4. Run a remote command
-node bin/cide.mjs run --root /workspace --command "uname -a"
+```bash
+printf '%s\n' "printf '%s\\n' 'cide-onboarding-ok'" 'mkdir -p incoming' > cide-command.sh
+cide run --root "$CIDE_ROOT" --command-file ./cide-command.sh
+```
+
+The receipt should have `data.output` equal to `cide-onboarding-ok\n`, `data.exitCode` equal to `0`, and a `data.bridgeInstanceId`. To check file transfer, upload a new file and download it to a separate local directory.
+
+```bash
+printf '%s\n' 'cloud-ide-bridge onboarding transfer' > cide-sample.txt
+mkdir -p downloaded
+cide transfer upload --root "$CIDE_ROOT" --source ./cide-sample.txt --path incoming
+cide transfer download --root "$CIDE_ROOT" --file incoming/cide-sample.txt --destination ./downloaded
+cmp ./cide-sample.txt ./downloaded/cide-sample.txt
 ```
 
 ## Configuration (`~/.config/cide/config.json`)
@@ -55,7 +74,7 @@ Override with `CIDE_CONFIG` and `CIDE_STATE_DIR` (defaults to `~/.local/state/ci
 
 ## Transfer Bridge VSIX Installation
 
-When using a source checkout, run `npm run build:bridge` to create the VSIX. The build requires `zip`. The npm package already includes the VSIX.
+The npm install above puts the VSIX at `$CIDE_INSTALL/node_modules/cloud-ide-bridge/dist/cide.cide-transfer-bridge-0.1.0.vsix`. Copy it to the `code-server` host and run `code-server --install-extension /path/to/cide.cide-transfer-bridge-0.1.0.vsix` there. In a source checkout, `npm run build:bridge` builds it into `dist/`.
 
 When installing `dist/cide.cide-transfer-bridge-0.1.0.vsix` on a managed `code-server` instance, inspect the running `code-server` process first (for example, `ps -ef | grep code-server`) to check whether it was started with custom `--extensions-dir` or `--user-data-dir` flags, and pass those same flags to `code-server --install-extension`. If the VSIX is installed into the default directory instead of the server's active `--extensions-dir`, `cide` falls back to xterm, `status` / `doctor` reports `transfer_bridge_inactive`, and transfers fail with `transfer_bridge_unavailable`.
 

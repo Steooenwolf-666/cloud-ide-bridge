@@ -12,20 +12,39 @@
 
 ## 快速开始
 
-```bash
-# 1. 安装依赖（需 Node >= 22.12）
-npm install
+本地需要 Node.js 22.12 或更新版本，以及 Google Chrome。使用 npm 打包文件安装。要从源码生成包，先安装 `zip`，再在源码目录运行 `npm pack`。
 
-# 2. 初始化配置（指定云端 IDE 入口与专用 Chrome Profile 目录）
-node bin/cide.mjs setup \
+```bash
+export CIDE_INSTALL="$HOME/.local/share/cide-quickstart"
+npm install --prefix "$CIDE_INSTALL" /path/to/cloud-ide-bridge-0.1.0.tgz
+export PATH="$CIDE_INSTALL/node_modules/.bin:$PATH"
+```
+
+在 `code-server` 主机上安装 npm 包自带的 [Transfer Bridge VSIX](#transfer-bridge-vsix-安装说明)。把示例 URL 和 `/workspace` 替换为你的 IDE 地址和服务器上已有工作区的绝对路径。
+
+```bash
+CIDE_ROOT=/workspace
+cide setup \
   --entry-url "https://ide.example.com/?folder=%2Fworkspace" \
   --profile "$HOME/.config/cide/profiles/cloud-ide-bridge-default"
+cide login
+```
 
-# 3. 检查登录状态（未登录时会自动截取登录页截图并返回路径）
-node bin/cide.mjs login
+如果 `cide login` 返回 `login_required`，在 CIDE 打开的 Chrome 窗口中登录。如果 VS Code 提示信任工作区，只在你信任其内容时确认。在状态栏看到 **CIDE Bridge** 后，再运行一次 `cide login`，确认 `data.status` 为 `ready`。
 
-# 4. 在云端工作区执行命令
-node bin/cide.mjs run --root /workspace --command "uname -a"
+```bash
+printf '%s\n' "printf '%s\\n' 'cide-onboarding-ok'" 'mkdir -p incoming' > cide-command.sh
+cide run --root "$CIDE_ROOT" --command-file ./cide-command.sh
+```
+
+回执里的 `data.output` 应为 `cide-onboarding-ok\n`，`data.exitCode` 应为 `0`，并包含 `data.bridgeInstanceId`。要检查文件传输，上传一个新文件，再下载到另一个本地目录。
+
+```bash
+printf '%s\n' 'cloud-ide-bridge onboarding transfer' > cide-sample.txt
+mkdir -p downloaded
+cide transfer upload --root "$CIDE_ROOT" --source ./cide-sample.txt --path incoming
+cide transfer download --root "$CIDE_ROOT" --file incoming/cide-sample.txt --destination ./downloaded
+cmp ./cide-sample.txt ./downloaded/cide-sample.txt
 ```
 
 ## 配置文件（`~/.config/cide/config.json`）
@@ -55,7 +74,7 @@ node bin/cide.mjs run --root /workspace --command "uname -a"
 
 ## Transfer Bridge VSIX 安装说明
 
-从源码检出时，运行 `npm run build:bridge` 生成 VSIX。构建需要 `zip`。npm 包已经包含 VSIX。
+按上文安装后，VSIX 位于 `$CIDE_INSTALL/node_modules/cloud-ide-bridge/dist/cide.cide-transfer-bridge-0.1.0.vsix`。将它复制到 `code-server` 主机，再在主机上运行 `code-server --install-extension /path/to/cide.cide-transfer-bridge-0.1.0.vsix`。如果使用源码，可运行 `npm run build:bridge` 将 VSIX 生成到 `dist/`。
 
 在托管或容器化 `code-server` 环境中安装 `dist/cide.cide-transfer-bridge-0.1.0.vsix` 时，请先检查正在运行的 `code-server` 进程启动参数（例如 `ps -ef | grep code-server`），确认其是否指定了自定义的 `--extensions-dir` 与 `--user-data-dir`，并在执行 `code-server --install-extension` 时传入相同的目录参数。如果 VSIX 安装到了默认目录而非服务端实际加载的 `--extensions-dir`，`cide` 会回退到 xterm 通道，`status` / `doctor` 会提示 `transfer_bridge_inactive`，文件传输会返回 `transfer_bridge_unavailable`。
 
