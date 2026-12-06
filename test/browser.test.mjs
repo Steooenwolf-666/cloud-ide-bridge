@@ -1438,9 +1438,13 @@ test('custom adapter isWorkbenchFrame is honored during workbench detection',
     }
   });
 
-test('first command opens the Bridge through the status bar label',
-  { timeout: BROWSER_BUDGET_MS }, async () => {
+for (const delayed of [false, true]) {
+  const title = delayed ? 'first command opens a Bridge that appears late in the status bar' :
+    'first command opens the Bridge through the status bar label';
+  test(title, { timeout: BROWSER_BUDGET_MS }, async () => {
     const commands = [];
+    let showStatus;
+    const statusReady = new Promise(resolve => { showStatus = resolve; });
     await withFixtureBrowser({
       profilePrefix: 'cide-status-bridge-profile-',
       handler: (req, res) => {
@@ -1450,6 +1454,10 @@ test('first command opens the Bridge through the status bar label',
           res.writeHead(204).end();
           return;
         }
+        if (url.pathname === '/status-ready') {
+          statusReady.then(() => res.writeHead(204).end());
+          return;
+        }
         res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
         if (url.pathname === '/bridge') {
           res.end(`<!doctype html>${loginBridge}`);
@@ -1457,15 +1465,21 @@ test('first command opens the Bridge through the status bar label',
         }
         res.end(`<!doctype html><title>fixture — code-server</title>
           <main class="monaco-workbench">
-            <div class="statusbar-item" aria-label="CIDE Bridge">
-              <a class="statusbar-item-label" role="button">CIDE Bridge</a>
-            </div>
+            <button class="command-center-quick-pick" hidden>Command Center</button>
             <script>
-              document.querySelector('.statusbar-item-label').addEventListener('click', () => {
-                const panel = document.createElement('iframe');
-                panel.src = '/bridge' + location.search;
-                document.body.append(panel);
-              });
+              function showStatus() {
+                const item = document.createElement('div');
+                item.className = 'statusbar-item';
+                item.setAttribute('aria-label', 'CIDE Bridge');
+                item.innerHTML = '<a class="statusbar-item-label" role="button">CIDE Bridge</a>';
+                item.firstElementChild.addEventListener('click', () => {
+                  const panel = document.createElement('iframe');
+                  panel.src = '/bridge' + location.search;
+                  document.body.append(panel);
+                });
+                document.querySelector('.monaco-workbench').append(item);
+              }
+              ${delayed ? `fetch('/status-ready').then(showStatus);` : 'showStatus();'}
             </script>
           </main>`);
       },
@@ -1474,10 +1488,53 @@ test('first command opens the Bridge through the status bar label',
       const task = { taskId: 'status-bridge', root: '/fixture' };
       await driver.ensureTask({ ...task, requiresTerminal: false });
       const command = 'printf bridge-ready';
-      const result = await driver.executeCommand({ ...task, command, operationId: 'first-run' });
+      // Publish the item after startup has had time to exhaust its first status-bar probe.
+      const timer = delayed ? setTimeout(showStatus, 5_000) : undefined;
+      try {
+        const result = await driver.executeCommand({ ...task, command, operationId: 'first-run' });
+        assert.equal(result.exitCode, 0);
+        assert.equal(result.bridgeInstanceId, 'login-bridge-instance');
+        assert.deepEqual(commands, [command]);
+      } finally {
+        clearTimeout(timer);
+        showStatus();
+      }
+    });
+  });
+}
+
+test('first command falls back to xterm when the Bridge is not installed',
+  { timeout: BROWSER_BUDGET_MS }, async () => {
+    const commands = [];
+    await withFixtureBrowser({
+      profilePrefix: 'cide-terminal-fallback-profile-',
+      handler: (req, res) => {
+        const url = new URL(req.url, 'http://localhost');
+        if (url.pathname === '/event') {
+          if (url.searchParams.get('type') === 'start') commands.push(url.searchParams.get('command'));
+          res.writeHead(204).end();
+          return;
+        }
+        const page = editor
+          .replace('<main class="monaco-workbench">', `<title>fixture — code-server</title>
+            <main class="monaco-workbench">
+            <button class="command-center-quick-pick"
+              onclick="document.querySelector('.quick-input-widget').hidden = false">Commands</button>`)
+          .replace('FIXTURE_TTY', '10')
+          .replace('FIXTURE_PID', '4242');
+        res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }).end(page);
+      },
+    }, async ({ origin, createDriver }) => {
+      const driver = createDriver({ fixture: false, entryUrl: `${origin}/?folder=%2Ffixture` });
+      const task = { taskId: 'terminal-fallback', root: '/fixture' };
+      await driver.ensureTask({ ...task, requiresTerminal: false });
+      const command = "printf 'fallback-ok\\n';";
+      const result = await driver.executeCommand({ ...task, command, operationId: 'fallback-run' });
       assert.equal(result.exitCode, 0);
-      assert.equal(result.bridgeInstanceId, 'login-bridge-instance');
-      assert.deepEqual(commands, [command]);
+      assert.equal(result.output, 'fallback-ok\n');
+      assert.equal(result.tty, '/dev/pts/10');
+      assert.equal(result.pid, '4242');
+      assert.equal(commands.filter(value => value === command).length, 1);
     });
   });
 
