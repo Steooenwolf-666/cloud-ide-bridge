@@ -1,0 +1,10 @@
+node_modules/
+.runtime/
+dist/
+/.scratch/
+/.pstack-herdr-models.json
+/docs/VERIFICATION.md
+*.local.json
+*.local.log
+login-page.png
+.DS_Store

@@ -1,0 +1,54 @@
+{
+  "name": "cloud-ide-bridge",
+  "version": "0.1.0",
+  "description": "Browser-bridged CLI and VS Code Transfer Bridge for automating remote code-server and cloud VS Code environments.",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "cide": "./bin/cide.mjs",
+    "cide-worker": "./bin/cide-worker.mjs"
+  },
+  "files": [
+    "adapters/",
+    "bin/",
+    "dist/*.vsix",
+    "docs/ARCHITECTURE.md",
+    "docs/AI-BLUEPRINT-SOP.md",
+    "docs/adr/",
+    "extension/",
+    "skill/",
+    "src/",
+    "LICENSE",
+    "README.md",
+    "README_zh.md"
+  ],
+  "scripts": {
+    "audit:prod": "npm audit --omit=dev",
+    "benchmark:frozen": "node scripts/frozen-benchmark.mjs",
+    "build:bridge": "node scripts/build-transfer-bridge.mjs",
+    "prepack": "npm run build:bridge >&2",
+    "check": "for file in adapters/*.mjs bin/*.mjs src/*.mjs scripts/*.mjs scripts/validation/*.mjs extension/extension.js test/*.mjs; do [ -e \"$file\" ] || continue; node --check \"$file\" || exit $?; done",
+    "check:fixture": "node scripts/check-fixture-coverage.mjs",
+    "check:installed": "node scripts/check-installed.mjs",
+    "check:sanitize": "node scripts/check-sanitize.mjs",
+    "check:skill": "node scripts/check-skill.mjs",
+    "hooks:install": "git config core.hooksPath .githooks",
+    "install:local": "node scripts/install-local.mjs",
+    "test": "node --test",
+    "test:browser": "node scripts/run-browser-tests.mjs",
+    "test:fast": "node --test $(ls test/*.test.mjs | grep -v browser.test.mjs)",
+    "test:validation": "node --test test/validation-*.test.mjs test/live-smoke.test.mjs test/frozen-benchmark.test.mjs test/recovery-smoke.test.mjs",
+    "verify": "npm run check && npm run check:sanitize && npm run check:skill && npm run check:fixture && npm run test:fast && npm run test:browser && npm pack --dry-run",
+    "verify:fast": "npm run check && npm run check:sanitize && npm run check:skill && npm run check:fixture && npm run test:fast",
+    "verify:package": "node scripts/check-package.mjs",
+    "verify:live": "node scripts/live-smoke.mjs",
+    "verify:recovery": "node scripts/recovery-smoke.mjs",
+    "accept:reset": "node scripts/reset-browser.mjs"
+  },
+  "dependencies": {
+    "puppeteer-core": "25.17.0"
+  },
+  "engines": {
+    "node": ">=22.12"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "name": "cide-transfer-bridge",
+  "displayName": "CIDE Transfer Bridge",
+  "description": "Integrity-checked local-to-cloud file transfer for CIDE",
+  "version": "0.1.0",
+  "license": "MIT",
+  "publisher": "cide",
+  "private": true,
+  "engines": {
+    "vscode": "^1.96.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [
+    "onCommand:cide.openTransferBridge",
+    "onStartupFinished"
+  ],
+  "main": "./extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "cide.openTransferBridge",
+        "title": "CIDE: Open Transfer Bridge"
+      }
+    ]
+  }
+}
