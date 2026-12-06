@@ -662,7 +662,7 @@ async function ensureBridge(task) {
           3_000,
           80,
         );
-      } else {
+      } else if (!(await task.frame.evaluate(asJavaScript(commandPaletteUi, 'open-status')))) {
         await task.frame.click('.command-center-quick-pick');
         await until(
           () => task.frame.evaluate(asJavaScript(commandPaletteUi, 'ready', BRIDGE_COMMAND)),
