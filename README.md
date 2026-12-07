@@ -28,6 +28,16 @@ If registry installation is unavailable, download the [release tarball](https://
 npm install --prefix "$CIDE_INSTALL" /path/to/cloud-ide-bridge-0.1.1.tgz
 ```
 
+In Windows PowerShell, install from the official npm registry and check `cide --version` and `cide --help`. Both commands should report version `0.1.1`.
+
+```powershell
+$cideInstall = Join-Path $env:LOCALAPPDATA 'cide-quickstart'
+npm.cmd install cloud-ide-bridge@0.1.1 --prefix $cideInstall --registry https://registry.npmjs.org/
+$cide = Join-Path $cideInstall 'node_modules\.bin\cide.cmd'
+& $cide --version
+& $cide --help
+```
+
 Install the bundled [Transfer Bridge VSIX](#transfer-bridge-vsix-installation) on the `code-server` host. Then replace the example URL and `/workspace` with your IDE URL and the absolute path of an existing workspace on the server.
 
 ```bash

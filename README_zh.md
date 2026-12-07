@@ -28,6 +28,16 @@ export PATH="$CIDE_INSTALL/node_modules/.bin:$PATH"
 npm install --prefix "$CIDE_INSTALL" /path/to/cloud-ide-bridge-0.1.1.tgz
 ```
 
+在 Windows PowerShell 中，从 npm 官方 registry 安装，然后运行 `cide --version` 和 `cide --help`。两条命令都应显示版本 `0.1.1`。
+
+```powershell
+$cideInstall = Join-Path $env:LOCALAPPDATA 'cide-quickstart'
+npm.cmd install cloud-ide-bridge@0.1.1 --prefix $cideInstall --registry https://registry.npmjs.org/
+$cide = Join-Path $cideInstall 'node_modules\.bin\cide.cmd'
+& $cide --version
+& $cide --help
+```
+
 在 `code-server` 主机上安装 npm 包自带的 [Transfer Bridge VSIX](#transfer-bridge-vsix-安装说明)。把示例 URL 和 `/workspace` 替换为你的 IDE 地址和服务器上已有工作区的绝对路径。
 
 ```bash
