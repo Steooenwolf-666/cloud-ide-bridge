@@ -14,12 +14,18 @@
 
 ## 快速开始
 
-本地需要 Node.js 22.12 或更新版本，以及 Google Chrome。使用 npm 打包文件安装。要从源码生成包，先安装 `zip`，再在源码目录运行 `npm pack`。
+本地需要 Node.js 22.12 或更新版本，以及 Google Chrome。优先从 npm 官方 registry 安装 CLI。
 
 ```bash
 export CIDE_INSTALL="$HOME/.local/share/cide-quickstart"
-npm install --prefix "$CIDE_INSTALL" /path/to/cloud-ide-bridge-0.1.1.tgz
+npm install cloud-ide-bridge@0.1.1 --prefix "$CIDE_INSTALL" --registry https://registry.npmjs.org/
 export PATH="$CIDE_INSTALL/node_modules/.bin:$PATH"
+```
+
+如果无法从 registry 安装，请下载[发布版 tarball](https://github.com/Steooenwolf-666/cloud-ide-bridge/releases/download/v0.1.1/cloud-ide-bridge-0.1.1.tgz)，并用下面的命令替换上面的 `npm install`。如需从源码打包，先安装 `zip`，再在源码目录运行 `npm pack`。
+
+```bash
+npm install --prefix "$CIDE_INSTALL" /path/to/cloud-ide-bridge-0.1.1.tgz
 ```
 
 在 `code-server` 主机上安装 npm 包自带的 [Transfer Bridge VSIX](#transfer-bridge-vsix-安装说明)。把示例 URL 和 `/workspace` 替换为你的 IDE 地址和服务器上已有工作区的绝对路径。

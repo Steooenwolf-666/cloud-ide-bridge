@@ -14,12 +14,18 @@ Browser-bridged CLI and VS Code Transfer Bridge for automating remote `code-serv
 
 ## Quick Start
 
-Install the CLI with Node.js 22.12 or newer and Google Chrome on your local machine. Use the npm tarball. To build the tarball from a source checkout, run `npm pack` there with `zip` installed.
+Install the CLI locally with Node.js 22.12 or newer and Google Chrome. Use the official npm registry for installation.
 
 ```bash
 export CIDE_INSTALL="$HOME/.local/share/cide-quickstart"
-npm install --prefix "$CIDE_INSTALL" /path/to/cloud-ide-bridge-0.1.1.tgz
+npm install cloud-ide-bridge@0.1.1 --prefix "$CIDE_INSTALL" --registry https://registry.npmjs.org/
 export PATH="$CIDE_INSTALL/node_modules/.bin:$PATH"
+```
+
+If registry installation is unavailable, download the [release tarball](https://github.com/Steooenwolf-666/cloud-ide-bridge/releases/download/v0.1.1/cloud-ide-bridge-0.1.1.tgz) and replace the `npm install` command above with the following. To build a tarball from source, run `npm pack` in the source checkout with `zip` installed.
+
+```bash
+npm install --prefix "$CIDE_INSTALL" /path/to/cloud-ide-bridge-0.1.1.tgz
 ```
 
 Install the bundled [Transfer Bridge VSIX](#transfer-bridge-vsix-installation) on the `code-server` host. Then replace the example URL and `/workspace` with your IDE URL and the absolute path of an existing workspace on the server.
