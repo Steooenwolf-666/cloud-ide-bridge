@@ -1,5 +1,7 @@
 # `cloud-ide-bridge` (`cide`)
 
+[English](README.md) | 简体中文
+
 基于浏览器桥接与 VS Code Transfer Bridge 扩展的远程云端 IDE（`code-server` / 云端 VS Code）命令行自动化工具，通过本地已授权的 Chrome Profile 以 JSON 协议安全执行命令、读写文件与双向传输。
 
 ## 核心特性

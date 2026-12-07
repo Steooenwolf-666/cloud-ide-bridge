@@ -1,5 +1,7 @@
 # `cloud-ide-bridge` (`cide`)
 
+English | [简体中文](README_zh.md)
+
 Browser-bridged CLI and VS Code Transfer Bridge for automating remote `code-server` and cloud VS Code workspaces through an authorized Chrome profile.
 
 ## Features
