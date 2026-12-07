@@ -1,6 +1,6 @@
 {
   "name": "cloud-ide-bridge",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Browser-bridged CLI and VS Code Transfer Bridge for automating remote code-server and cloud VS Code environments.",
   "license": "MIT",
   "type": "module",

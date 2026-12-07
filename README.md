@@ -18,7 +18,7 @@ Install the CLI with Node.js 22.12 or newer and Google Chrome on your local mach
 
 ```bash
 export CIDE_INSTALL="$HOME/.local/share/cide-quickstart"
-npm install --prefix "$CIDE_INSTALL" /path/to/cloud-ide-bridge-0.1.0.tgz
+npm install --prefix "$CIDE_INSTALL" /path/to/cloud-ide-bridge-0.1.1.tgz
 export PATH="$CIDE_INSTALL/node_modules/.bin:$PATH"
 ```
 
