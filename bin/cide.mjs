@@ -493,7 +493,6 @@ async function launchBrowser(options, defaults) {
 }
 
 async function main() {
-  const defaults = defaultPaths();
   const { values, positionals } = parseArgs({
     args: process.argv.slice(2),
     allowPositionals: true,
@@ -534,14 +533,14 @@ async function main() {
   // can leave a reply to be overwritten by a ceiling that was still counting.
   const disarm = armWallClock(label, wallClockCeilingMs(label, values['timeout-ms']));
   try {
-    await dispatch(values, positionals, defaults, label);
+    await dispatch(values, positionals, label);
   } finally {
     // A reply is on stdout by now: the ceiling must never overwrite an answer that arrived.
     disarm();
   }
 }
 
-async function dispatch(values, positionals, defaults, label) {
+async function dispatch(values, positionals, label) {
   const budget = requestBudget(label, values['timeout-ms']);
   // Answered before any config, worker, or browser work: these two must stay usable precisely
   // when everything else is wedged.
@@ -557,6 +556,7 @@ async function dispatch(values, positionals, defaults, label) {
     process.exitCode = 0;
     return;
   }
+  const defaults = defaultPaths();
   const [command, action] = positionals;
   let reply;
   if (command === 'setup') {

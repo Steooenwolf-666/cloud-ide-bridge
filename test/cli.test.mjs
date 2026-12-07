@@ -1394,12 +1394,12 @@ test('an unreadable input file is a local input error, never a submitted operati
   }
 });
 
-test('CLI answers --version and --help without a worker or a config',
+test('CLI answers --version and --help without HOME, a worker, or a config',
   { timeout: 10_000 }, async () => {
     for (const flag of ['--version', '--help']) {
       const started = performance.now();
-      const result = await run([flag]);
-      assert.equal(result.code, 0, result.stderr);
+      const result = await run([flag], { HOME: undefined });
+      assert.equal(result.code, 0, result.stderr || result.stdout);
       const reply = JSON.parse(result.stdout);
       assert.equal(reply.ok, true);
       assert.match(reply.data.version, /^\d+\.\d+\.\d+/);
